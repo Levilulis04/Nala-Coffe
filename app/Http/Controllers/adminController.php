@@ -15,10 +15,10 @@ class adminController extends Controller
     public function getMenuAdmin(){
 
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -29,10 +29,10 @@ class adminController extends Controller
     public function getCreateMenuAdmin(){
 
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -43,10 +43,10 @@ class adminController extends Controller
     public function postCreateMenuAdmin(Request $request){
 
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -75,51 +75,51 @@ class adminController extends Controller
     }
 
     public function postUpdateMenuAdmin(Request $request, Menu $menu, $id)
-    {   
+    {
 
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
 
         if ($request->has('status_only')) {
             //dd($id);
-    
+
             DB::table('menus')
                 ->where('id', $id)
                 ->update(['is_available' => $request->is_available]);
-    
+
             return redirect()->back()->with('success', 'Status menu berhasil diperbarui.');
         }
-    
+
         $request->validate([
             'name' => 'required',
             'price' => 'required|integer',
             'category' => 'required',
         ]);
-    
+
         $data = $request->only(['name', 'price', 'category', 'is_available']);
-    
+
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('menus', 'public');
         }
-    
+
         DB::table('menus')->where('id', $id)->update($data);
-    
+
         return redirect()->route('menus.index')->with('success', 'Menu berhasil diperbarui.');
     }
 
     public function destroy(Menu $menu)
     {
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -137,10 +137,10 @@ class adminController extends Controller
     {
 
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -149,13 +149,13 @@ class adminController extends Controller
         return view('admin.edit-menus', compact('menu'));
     }
 
-
+//takeaway/dine in sama, ordertype2 takeaway
     public function showQrPreview(Request $request)
     {
         $userId = session('user_id');
-        
+
         $role = DB::table('users')->where('id', $userId)->value('role');
-        
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
@@ -165,7 +165,7 @@ class adminController extends Controller
         $orderType = $request->query('order_type');
 
         //dd($table, $customerIdentity, $orderType);
-        
+
         if (!$customerIdentity) {
             return view('admin.qr');
         }
@@ -175,14 +175,14 @@ class adminController extends Controller
             ->where('is_active', true)
             ->where('table_number', '!=', 100)
             ->first();
-        
+
         if ($existing) {
             return redirect()->back()->with('error', "QR untuk meja $table masih aktif. Harap nonaktifkan dulu sebelum membuat baru.");
         }
 
         $combinedData = $table . '|' . $customerIdentity . '|' . $orderType;
         $qr_token = rtrim(strtr(base64_encode($combinedData), '+/', '-_'), '=');
-        
+
         //dd($qr_token);
         DB::table('tables')->insert([
             'table_number' => $table,
@@ -191,10 +191,10 @@ class adminController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        
+
         $url = url("/menu?token=" . urlencode($qr_token));
         $qr = QrCode::size(200)->generate($url);
-        
+
         return view('admin.qr', [
             'qr' => $qr,
             'table_number' => $table,
@@ -202,39 +202,39 @@ class adminController extends Controller
         ]);
     }
 
-    
+
     public function showTableStatus()
     {
         $userId = session('user_id');
-        
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-        
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
-    
+
         $tables = DB::table('tables')
             ->select('table_number', 'is_active', 'created_at')
             ->where('is_active', 1)
             ->orderByDesc('created_at')
             ->get()
             ->unique('table_number');
-    
+
         return view('admin.table', compact('tables'));
     }
-    
+
     public function updateTableStatus(Request $request, $table_number)
     {
         $userId = session('user_id');
-    
+
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
-        
+
         $request->validate([
             'is_active' => 'required|in:0,1',
         ]);
@@ -245,7 +245,7 @@ class adminController extends Controller
                 'is_active' => $request->is_active,
                 'updated_at' => now(),
             ]);
-        
+
         if ((int) $request->is_active === 0) {
             DB::table('carts')->where('table_number', $table_number)->delete();
             DB::table('tables')->where('table_number', $table_number)->delete();

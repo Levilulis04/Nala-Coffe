@@ -8,6 +8,7 @@ use Barryvdh\DomPDF\Facade\PDF;
 
 class AdminReceiptController extends Controller
 {
+    //struk fisik cetak
     public function show(Receipt $receipt)
     {
         $orders = \App\Models\Order::with('items.menu')

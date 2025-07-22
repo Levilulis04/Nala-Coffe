@@ -159,7 +159,7 @@ class CashierController extends Controller
 
         return response()->json($tables);
     }
-
+//query dari tabel orders join tbl ordritm dan menus
     public function show(Request $request, $table_number)
     {
         $userId = session('user_id');
@@ -227,25 +227,25 @@ class CashierController extends Controller
         $userId = session('user_id');
         $role = DB::table('users')->where('id', $userId)->value('role');
         $name = DB::table('users')->where('id', $userId)->value('name');
-    
+
         if ($role !== 'admin') {
             return redirect('/login');
         }
-    
+
         $orders = Order::where('table_number', $table_number)
             ->where('is_paid', 0)
             ->get();
-    
+
         $totalPrice = $orders->sum(function($order) {
             return $order->items->sum(function($item) {
                 return $item->menu->price * $item->quantity;
             });
         });
-    
+
         $paymentType = $request->input('payment_type'); // bisa berupa 'cash' atau 'qris'
         $cashAmount = $paymentType === 'cash' ? $request->input('cash_amount') : null;
         $change = $paymentType === 'cash' ? $request->input('change') : null;
-    
+
         $receipt = Receipt::create([
             'invoice_number' => 'INV-' . now()->format('YmdHis'),
             'table_number' => $table_number,
@@ -257,18 +257,18 @@ class CashierController extends Controller
             'paid_at' => now('Asia/Jakarta'),
             'payment_type' => $paymentType,
             'cash_amount' => $cashAmount,
-            'change' => $change, 
+            'change' => $change,
         ]);
-    
+
         foreach ($orders as $order) {
             $order->update([
                 'is_paid' => 1,
                 'receipt_id' => $receipt->id,
             ]);
         }
-    
+
         Table::where('table_number', $table_number)->delete();
-    
+
         return redirect()->route('admin.receipt.show', ['receipt' => $receipt->id])
             ->with('success', 'Pembayaran berhasil diproses.');
     }
@@ -296,10 +296,10 @@ class CashierController extends Controller
 
         DB::table('order_items')->insert([
             'order_id' => $order_id,
-            'menu_id' => $menu_id, 
+            'menu_id' => $menu_id,
             'quantity' => $request->quantity,
-            'created_at' => now(),        
-            'updated_at' => now(),     
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return redirect()->back()->with('success', 'Item berhasil ditambahkan!');
@@ -356,7 +356,7 @@ class CashierController extends Controller
 
         return view('admin.cashier-inquiry');
     }
-
+//cetak struk baru, 
     public function inquiry(Request $request)
     {
         $id = $request->input('id');
@@ -366,20 +366,18 @@ class CashierController extends Controller
             ->where('is_paid', 1)
             ->first();
 
-        //dd($order);
-
         if (!$order) {
             return redirect('/admin/inquiry');
         }
 
         $receipt = Receipt::where('id', $order->receipt_id)->first();
-        
+
         return view('admin.cashier-inquiry-result', [
             'order' => $order,
             'receipt' => $receipt
         ]);
     }
-
+//kasir nyari id_order
     public function searchOrder(Request $request)
     {
         $userId = session('user_id');
@@ -391,7 +389,7 @@ class CashierController extends Controller
         }
 
         $orderIds = $request->query('order_ids');
-        
+
         if (empty($orderIds)) {
             return redirect()->route('admin.cashier.index')->with('error', 'No order IDs provided.');
         }
@@ -480,7 +478,7 @@ class CashierController extends Controller
         $orders = Order::with('items.menu')
             ->where('receipt_id', $receipt_id)
             ->get();
-        
+
         $receipt = DB::table('receipts')
             ->where('id', $receipt_id)
             ->first();
@@ -514,7 +512,7 @@ class CashierController extends Controller
         $orders = Order::with('items.menu')
             ->where('receipt_id', $receipt_id)
             ->get();
-        
+
         $receipt = DB::table('receipts')
             ->where('id', $receipt_id)
             ->first();
@@ -551,7 +549,7 @@ class CashierController extends Controller
         $orders = Order::with('items.menu')
             ->where('receipt_id', $receipt_id)
             ->get();
-        
+
         $receipt = DB::table('receipts')
             ->where('id', $receipt_id)
             ->first();
@@ -568,5 +566,5 @@ class CashierController extends Controller
         return $pdf->stream('receipt-'.$receipt->invoice_number.'.pdf');
     }
 
-    
+
 }

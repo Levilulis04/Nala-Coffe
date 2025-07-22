@@ -15,33 +15,33 @@ class OrderController extends Controller
 {
     public function create(Request $request)
     {
-        $token = $request->query('token');  
+        $token = $request->query('token');
 
         if (!$token) {
             return abort(404, 'Token tidak ditemukan');
-        }   
+        }
 
         try {
             $decryptedData = base64_decode(strtr($token, '-_', '+/'));
             list($table_number, $customer_identity, $orderType) = explode('|', $decryptedData);
         } catch (\Exception $e) {
             abort(403, 'Token tidak valid');
-        } 
+        }
 
         $cartItems = DB::table('carts')
             ->where('table_number', $table_number)
-            ->get();    
+            ->get();
 
         if ($cartItems->isEmpty()) {
             return back()->with('error', 'Keranjang masih kosong!');
-        }   
+        }
 
         $latestOrderToday = DB::table('orders')
             ->whereDate('created_at', today())
             ->orderByDesc('queue_number')
-            ->first();  
+            ->first();
 
-        $queue_number = $latestOrderToday ? $latestOrderToday->queue_number + 1 : 1;    
+        $queue_number = $latestOrderToday ? $latestOrderToday->queue_number + 1 : 1;
 
         $order_id = DB::table('orders')->insertGetId([
             'table_number'    => $table_number,
@@ -52,7 +52,7 @@ class OrderController extends Controller
             'created_at'      => now(),
             'updated_at'      => now(),
         ]);
-
+        //pengulangan penambahan menu ke cart
         foreach ($cartItems as $item) {
             DB::table('order_items')->insert([
                 'order_id' => $order_id,
@@ -62,13 +62,13 @@ class OrderController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-        }   
-
-        DB::table('carts')->where('table_number', $table_number)->delete(); 
+        }
+        //after order cart di hapus di derek ke status order
+        DB::table('carts')->where('table_number', $table_number)->delete();
 
         return redirect()->route('user.status', ['token' => $token]);
     }
-
+    //logic pembayaran non tunai
     public function createCashless(Request $request)
     {
         $token = $request->query('token');
@@ -191,6 +191,4 @@ class OrderController extends Controller
 
         return view('user.payment', compact('snapToken', 'token'));
     }
-
-
 }
