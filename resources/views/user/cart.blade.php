@@ -98,13 +98,13 @@
             <div class="mt-4">
                 <form action="{{ route('user.order.create', ['token' => $token]) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-outline-secondary w-100">Bayar Dengan Tunai</button>
+                    <button type="submit" class="btn btn-outline-secondary w-100">Bayar Cash</button>
                 </form>
             </div>
             <div class="mt-2">
                 <form action="{{ route('user.order.Createcashhless', ['token' => $token]) }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn btn-success w-100">Bayar Non Tunai</button>
+                    <button type="submit" class="btn btn-success w-100">Bayar Cashless</button>
                 </form>
             </div>
         </div>

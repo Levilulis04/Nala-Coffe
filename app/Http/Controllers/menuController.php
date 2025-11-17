@@ -59,5 +59,4 @@ class menuController extends Controller
             'orderType' => $orderType,
         ]);
     }
-
 }

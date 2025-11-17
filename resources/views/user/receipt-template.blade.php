@@ -99,7 +99,7 @@
   <div class="line"></div>
 
   <div>
-    Pembayaran: {{ $receipt->payment_type == 'qris' ? 'QRIS' : 'Tunai' }}<br>
+    Pembayaran: {{ $receipt->payment_type == 'qris' ? 'QRIS' : 'Cash' }}<br>
     @if($receipt->payment_type == 'cash')
       Uang Diterima: Rp. {{ number_format($receipt->cash_amount, 0, ',', '.') }}<br>
       Kembalian: Rp. {{ number_format($receipt->change, 0, ',', '.') }}<br>

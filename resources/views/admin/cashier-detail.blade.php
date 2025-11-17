@@ -113,18 +113,18 @@
                 <div class="d-flex gap-2">
                     <form method="POST" action="{{ route('admin.cashier.pay', ['table_number' => $tableNumber]) }}">
                         @csrf
-                        <input type="hidden" name="payment_type" value="qris"> 
+                        <input type="hidden" name="payment_type" value="qris">
                         <button type="submit" class="btn btn-success"
                         @if($orders[0]->payment_method != 'cash') disabled @endif>
-                        Bayar Non Tunai (QRIS)
+                        Bayar Cashless (QRIS)
                         </button>
                     </form>
 
-                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#tunaiModal"
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#Modal"
                     @if($orders[0]->payment_method != 'cash') disabled @endif>
-                    Bayar Tunai
+                    Bayar Cash
                     </button>
-                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#updateOrderModal" 
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#updateOrderModal"
                         @if($orders[0]->payment_method != 'cashless') disabled @endif>
                         Perbarui Pesanan
                     </button> &nbsp&nbsp&nbsp
@@ -135,17 +135,17 @@
                 <p>Metode pembayaran: {{ $orders[0]->payment_method }}</p>
                 <p style="margin:0"><strong>Total uang masuk:</strong> Rp {{ number_format($orders[0]->grand_total, 0, ',', '.') }}</p>
                 <div class="payment-difference">
-                    <strong>Selisih Pembayaran: </strong> 
+                    <strong>Selisih Pembayaran: </strong>
                     <span id="payment-difference">Rp {{ number_format($difference, 0, ',', '.') }}</span> <!-- PHP calculated difference -->
                 </div>
             </div>
         </div>
 
-        <div class="modal fade" id="tunaiModal" tabindex="-1" aria-labelledby="tunaiModalLabel" aria-hidden="true">
+        <div class="modal fade" id="Modal" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Pembayaran Tunai</h5>
+                        <h5 class="modal-title">Pembayaran </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -154,7 +154,7 @@
                             <label class="form-label">Uang Pelanggan</label>
                             <input type="number" class="form-control" id="uang-pelanggan" placeholder="Masukkan nominal" min="1" required />
                         </div>
-                        <div id="tunai-info" class="d-none">
+                        <div id="-info" class="d-none">
                             <p>Uang Diterima: <strong id="uang-diterima"></strong></p>
                             <p>Kembalian: <strong id="kembalian"></strong></p>
                             <form method="POST" action="{{ route('admin.cashier.pay', ['table_number' => $tableNumber]) }}">
@@ -162,12 +162,12 @@
                                 <input type="hidden" name="payment_type" value="cash"> <!-- Menambahkan payment_type untuk cash -->
                                 <input type="hidden" name="cash_amount" id="cash-amount">
                                 <input type="hidden" name="change" id="change">
-                                <button type="submit" class="btn btn-success mt-2" id="btn-bayar-tunai" disabled>Bayar & Cetak Receipt</button>
+                                <button type="submit" class="btn btn-success mt-2" id="btn-bayar-" disabled>Bayar & Cetak Receipt</button>
                             </form>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" id="btn-bayar-tunai-trigger" class="btn btn-success" >Bayar</button>
+                        <button type="button" id="btn-bayar--trigger" class="btn btn-success" >Bayar</button>
                     </div>
                 </div>
             </div>
@@ -175,8 +175,8 @@
     </div>
 
 <script>
-    // Event listener untuk tombol "Bayar" di modal tunai
-    document.getElementById('btn-bayar-tunai-trigger').addEventListener('click', function () {
+    // Event listener untuk tombol "Bayar" di modal
+    document.getElementById('btn-bayar--trigger').addEventListener('click', function () {
         const total = {{ (int) $total }};
         const input = document.getElementById('uang-pelanggan');
         const uang = parseInt(input.value);
@@ -187,13 +187,13 @@
             document.getElementById('uang-diterima').textContent = `Rp ${uang.toLocaleString('id-ID')}`;
             document.getElementById('kembalian').textContent = `Rp ${kembalian.toLocaleString('id-ID')}`;
 
-            document.getElementById('tunai-info').classList.remove('d-none');
+            document.getElementById('-info').classList.remove('d-none');
 
             document.getElementById('cash-amount').value = uang;
             document.getElementById('change').value = kembalian;
 
-            document.getElementById('btn-bayar-tunai').disabled = false;
-            document.getElementById('btn-bayar-tunai-trigger').disabled = true; // Disable tombol "Bayar" yang pertama kali
+            document.getElementById('btn-bayar-').disabled = false;
+            document.getElementById('btn-bayar--trigger').disabled = true; // Disable tombol "Bayar" yang pertama kali
         } else {
             alert('Nominal uang tidak mencukupi.');
         }
@@ -207,10 +207,10 @@
         if (!isNaN(uang) && uang >= total) {
             const kembalian = uang - total;
             document.getElementById('kembalian').textContent = `Rp ${kembalian.toLocaleString('id-ID')}`;
-            document.getElementById('btn-bayar-tunai-trigger').disabled = false;
+            document.getElementById('btn-bayar--trigger').disabled = false;
         } else {
             document.getElementById('kembalian').textContent = '';
-            document.getElementById('btn-bayar-tunai-trigger').disabled = true;
+            document.getElementById('btn-bayar--trigger').disabled = true;
         }
     });
 </script>
@@ -223,7 +223,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p><strong>Selisih Pembayaran: </strong> 
+                <p><strong>Selisih Pembayaran: </strong>
                     <span id="payment-difference">Rp {{ number_format($difference, 0, ',', '.') }}</span>
                     <div class="alert alert-success" role="alert">
                         Selalu pastikan dan <strong>hitung kembali</strong> total selisih sebelum menyelesaikan pesanan.
@@ -232,9 +232,9 @@
 
                 <div id="modal-buttons">
                     @if($difference < 0)
-                        <button class="btn btn-success" id="pay-qris-btn" data-bs-dismiss="modal" 
-                                onclick="payWithQRIS()" style="width: 100%;">Bayar Non Tunai (QRIS)</button><br>
-                        
+                        <button class="btn btn-success" id="pay-qris-btn" data-bs-dismiss="modal"
+                                onclick="payWithQRIS()" style="width: 100%;">Bayar Cashless (QRIS)</button><br>
+
                         <form id="qris-payment-form" action="{{ route('admin.cashier.updateReceiptQris', ['receipt_id' =>  $orders[0]->receipt_id]) }}" method="POST" style="display: none;">
                             @csrf
                             <input type="hidden" name="total_price" value="{{ $subtotal }}">
@@ -251,14 +251,14 @@
                             }
                         </script>
 
-                        <button class="btn btn-success mt-2" id="pay-cash-btn" data-bs-dismiss="modal" 
-                                onclick="payWithCash()" style="width: 100%;" data-bs-toggle="modal" data-bs-target="#modaltunai">Bayar Tunai</button>
+                        <button class="btn btn-success mt-2" id="pay-cash-btn" data-bs-dismiss="modal"
+                                onclick="payWithCash()" style="width: 100%;" data-bs-toggle="modal" data-bs-target="#modal">Bayar Cash</button>
                     @else
-                    <form 
-                        action="{{ $orders[0]->receipt_id ? route('admin.cashier.updateReceipt', ['receipt_id' => $orders[0]->receipt_id]) : '#' }}" 
-                        method="POST" 
-                        @if(!$orders[0]->receipt_id) 
-                            disabled 
+                    <form
+                        action="{{ $orders[0]->receipt_id ? route('admin.cashier.updateReceipt', ['receipt_id' => $orders[0]->receipt_id]) : '#' }}"
+                        method="POST"
+                        @if(!$orders[0]->receipt_id)
+                            disabled
                         @endif
                     >
                         @csrf
@@ -267,12 +267,12 @@
                         <input type="hidden" name="service_charge" value="{{ $service }}">
                         <input type="hidden" name="grand_total" value="{{ $total }}">
                         <input type="hidden" name="difference" value="{{ number_format($difference, 0, ',', '.') }}">
-                        
-                        <button type="submit" 
-                            class="btn btn-success mt-3" 
-                            style="width: 100%;" 
-                            @if(!$orders[0]->receipt_id) 
-                                disabled 
+
+                        <button type="submit"
+                            class="btn btn-success mt-3"
+                            style="width: 100%;"
+                            @if(!$orders[0]->receipt_id)
+                                disabled
                             @endif
                         >
                             Cetak Struk Pembayaran
@@ -285,11 +285,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="modaltunai" tabindex="-1" aria-labelledby="tunaiModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Pembayaran Tunai</h5>
+                <h5 class="modal-title">Pembayaran </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -300,10 +300,10 @@
                 @endif
 
                 <!-- Form Submit -->
-                <form method="POST" 
-                    action="{{ $orders[0]->receipt_id ? route('admin.cashier.updateReceiptCash', ['receipt_id' => $orders[0]->receipt_id]) : '#' }}" 
-                    @if(!$orders[0]->receipt_id) 
-                        disabled 
+                <form method="POST"
+                    action="{{ $orders[0]->receipt_id ? route('admin.cashier.updateReceiptCash', ['receipt_id' => $orders[0]->receipt_id]) : '#' }}"
+                    @if(!$orders[0]->receipt_id)
+                        disabled
                     @endif
                 >
                     @csrf
@@ -324,12 +324,12 @@
                     <div class="alert alert-success" role="alert">
                         Selalu Hitung kembali sebelum menyelesaikan pembayaran.
                     </div>
-                    <button type="submit" 
-                            class="btn btn-success mt-3" 
-                            id="btn-bayar-tunai" 
+                    <button type="submit"
+                            class="btn btn-success mt-3"
+                            id="btn-bayar-"
                             style="width: 100%;"
-                            @if(!$orders[0]->receipt_id || $difference > 0) 
-                                disabled 
+                            @if(!$orders[0]->receipt_id || $difference > 0)
+                                disabled
                             @endif
                     >
                         Bayar & Cetak Receipt
@@ -353,7 +353,7 @@
 
             document.getElementById('kembalian2').value = kembalianFormatted;
             document.getElementById('change-numeric').value = kembalian;
-            document.getElementById('btn-bayar-tunai').disabled = false;
+            document.getElementById('btn-bayar-').disabled = false;
             document.getElementById('cash-amount').value = uang;
         } else {
             //
